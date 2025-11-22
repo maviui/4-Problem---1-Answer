@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>4 Problems 1 Answer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  /* Light mode: black text */
+body.light h1,
+body.light .topbar {
+  color: #000;
+}
+
+/* Dark mode: white text */
+body.dark h1,
+body.dark .topbar {
+  color: #fff;
+}
+
+  /* Light mode */
+  body.light {
+  background: linear-gradient(to bottom right, #ffffff, #f2f2f2);
+  color: #222;
+}
+
+
+  /* Dark mode */
+  body.dark {
+  background: linear-gradient(to bottom right, #1e1e1e, #121212);
+  color: #fff;
+}
+
+ h1 {
+  margin: 20px 0;
+  font-size: clamp(1.5rem, 4vw, 2rem); /* scales but keeps same look */
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 2px 2px 6px rgba(0,0,0,0.1);
+}
+
+  .screen {
+    display: none;
+    width: 100%;
+    height: 100vh;
+    justify-content: flex-start;
+    align-items: center;
+    flex-direction: column;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  .topbar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+
+  body.light .topbar {
+    background: rgba(255,255,255,0.8);
+    color: #333;
+  }
+
+  body.dark .topbar {
+    background: rgba(0,0,0,0.4);
+    color: #eee;
+  }
+
+  .shop-icon {
+    cursor: pointer;
+    font-size: 1.5rem;
+  }
+
+  .menu {
+    margin-top: 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .btn {
+  padding: clamp(12px, 3vw, 16px) clamp(20px, 5vw, 28px);
+  font-size: clamp(1rem, 3.5vw, 1.2rem);
+  border-radius: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+}
+/* Light mode buttons: dark grey */
+body.light .btn {
+  background: linear-gradient(135deg, #333, #555);
+  color: #fff;
+}
+
+/* Dark mode buttons: light grey */
+body.dark .btn {
+  background: linear-gradient(135deg, #dddddd, #f2f2f2);
+  color: #222;
+}
+
+/* Hover effect */
+.btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+}
+
+  .game {
+  max-width: 700px;
+  width: 95%; /* shrinks on phone but same centered card design */
+  background: #ffffffdd;
+  padding: clamp(20px, 5vw, 30px);
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  text-align: center;
+  margin-top: clamp(20px, 5vw, 40px);
+}
+
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+
+  .problems {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* always 2 columns, even on phone */
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+  .problem {
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  padding: clamp(12px, 3vw, 20px);
+  border-radius: 16px;
+  font-size: clamp(1rem, 4vw, 1.4rem);
+  font-weight: 700;
+  color: #222;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+  input[type="text"] {
+  width: 100%;
+  max-width: 400px; /* keeps same centered input look */
+  padding: clamp(12px, 3vw, 16px);
+  font-size: clamp(1rem, 4vw, 1.4rem);
+  border-radius: 14px;
+  border: 2px solid #aaa;
+  outline: none;
+}
+
+  input[type="text"] {
+    width: 60%;
+    padding: 16px;
+    font-size: 1.4rem;
+    border-radius: 14px;
+    border: 2px solid #aaa;
+    outline: none;
+    transition: 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: #888;
+    box-shadow: 0 0 10px rgba(100,100,100,0.4);
+  }
+
+  button {
+    padding: 16px 24px;
+    font-size: 1.4rem;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #666, #444);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  body.dark button {
+    background: linear-gradient(135deg, #e0e0e0, #f9f9f9);
+    color: #222;
+  }
+
+  .feedback {
+    margin-top: 15px;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .score {
+    margin-top: 15px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .shop-container {
+    background: #fefefe;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 700px;
+    margin: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .shop-title {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #d33;
+  }
+
+  .shop-subtitle {
+    font-size: 1rem;
+    color: #555;
+    margin-bottom: 30px;
+  }
+
+  .shelf {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 30px;
+  }
+
+  .item-card {
+    background: #fff8f0;
+    border: 2px solid #e3caa5;
+    border-radius: 16px;
+    padding: 20px;
+    width: 140px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+
+  .item-icon {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 10px;
+  }
+
+  .item-label {
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .cooldown-text {
+    font-size: 0.9rem;
+    color: #555;
+    margin-top: 6px;
+    min-height: 20px;
+  }
+
+  .modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+
+  .modal-content {
+    background: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    text-align: center;
+    max-width: 400px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+/* Default styling for HUD */
+.hud {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 1.2rem;
+  padding: 12px 20px;
+}
+
+/* Light mode: dark text */
+body.light .hud,
+body.light .hud div {
+  color: #222;
+}
+
+/* Dark mode: black text (if needed) */
+body.dark .hud,
+body.dark .hud div {
+  color: #000;
+}
+/* Light mode: default dark text */
+body.light .topic-title,
+body.light .topic-description {
+  color: #222;
+}
+
+/* Dark mode: force black text */
+body.dark .topic-title,
+body.dark .topic-description {
+  color: #000;
+}
+.settings-title {
+  color: #000 !important;
+}
+.item-label {
+  color: #000 !important;
+}
+.screen {
+  color: #000 !important;
+}
+.modal-content {
+  color: #000 !important;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+</style>
+
+</head>
+<body>
+<!-- Opening Loading Screen -->
+<div id="loadingScreen" style="position:fixed; inset:0; background:#fff; display:flex; justify-content:center; align-items:center; z-index:2000;">
+  <div style="text-align:center;">
+    <h1 style="font-size:2rem; margin-bottom:20px; color:#000;">Loading...</h1>
+    <div class="spinner" style="width:40px; height:40px; border:4px solid #ccc; border-top:4px solid #333; border-radius:50%; animation: spin 1s linear infinite;"></div>
+  </div>
+</div>
+
+
+  <h1>✨ 4 Problems · 1 Answer ✨</h1>
+  <!-- Homepage -->
+<div class="screen active" id="homeScreen">
+  <div class="topbar">
+    <div id="homeCoins">🥇 Coins: 0</div>
+    <div id="homeHints">💡 Hints: 0</div>
+    <div class="shop-icon" id="homeShop">🛒</div>
+  </div>
+
+  <div class="menu">
+    <button class="btn big-btn" id="btnPlay">🎮 Play Game</button>
+    <button class="btn big-btn" id="btnRules">📜 Rules & Terms</button>
+    <button class="btn big-btn" id="btnSettings">⚙️Settings</button>
+    <button class="btn" onclick="confirmQuit()">Quit</button>
+
+  </div>
+</div>
+<!-- Settings Panel -->
+<div id="settingsPanel" class="modal" style="display:none;">
+  <div class="modal-content">
+   <h2 class="settings-title">⚙️ Settings</h2>
+    <button class="btn" onclick="toggleSound()">🔊 Toggle Sound</button>
+    <button class="btn" onclick="toggleTheme()">🌗 Switch Theme</button>
+    <button class="btn" onclick="resetProgress()">🔄 Reset Progress</button>
+    <button class="btn" onclick="closeSettings()">❌ Close</button>
+
+    <p id="settingsFeedback" style="margin-top:10px; color:#555;"></p>
+  </div>
+</div>
+
+
+
+  <!-- Game Screen -->
+  <div class="screen" id="gameScreen">
+    <div class="game">
+      <div class="hud">
+        <div id="coinDisplay">💰 Coins: 0</div>
+        <div id="levelDisplay">Level: 1</div>
+        <div id="hintDisplay">💡 Hints: 0</div>
+
+        <div id="livesDisplay">❤️ Lives: 5</div>
+
+      </div>
+      <div class="problems" id="problemGrid"></div>
+      <div id="answerSection" style="margin-top:20px;">
+  <input id="guessInput" type="text" placeholder="Enter the common solution..." style="width:100%; padding:10px; font-size:16px; border:2px solid #ccc; border-radius:8px;">
+  
+  <!-- Feedback area (always present, starts empty) -->
+  <p id="incorrectText" style="color:red; font-weight:bold; margin-top:8px; min-height:24px;"></p>
+  <p id="hintText" style="color:#444; font-style:italic; margin-top:4px; min-height:24px;"></p>
+
+  <!-- Buttons stay fixed in position -->
+  <div style="margin-top:10px; display:flex; gap:10px;">
+    <button id="btnHint" class="btn">💡 Use Hint</button>
+    <button onclick="submitGuess()" class="btn">✅ Submit</button>
+    <button id="btnBackHomeGame" class="btn">← Back to Homepage</button>
+  </div>
+</div>
+
+      <div class="feedback" id="feedback"></div>
+      <div class="score" id="scoreDisplay">Score: 0</div>
+    </div>
+  </div>
+
+  <!-- Incorrect Answer Modal -->
+<div class="modal" id="wrongModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:1000;">
+  <div style="background:#fff; padding:30px; border-radius:16px; text-align:center; max-width:400px; box-shadow:0 10px 30px rgba(0,0,0,0.3);">
+    <h2>❌ Incorrect Answer</h2>
+    <p>Would you like to try again or go back to the homepage?</p>
+    <button class="btn" id="tryAgainBtn">Try Again</button>
+    <button class="btn" id="backHomeBtn">Back to Homepage</button>
+  </div>
+</div>
+
+
+ <!-- Shop Screen -->
+<div class="screen" id="shopScreen">
+  <div class="shop-container">
+    <h2 class="shop-title">+ SHOP +</h2>
+    <p class="shop-subtitle">Buy hints with your coins!</p>
+
+    <div class="shelf">
+     <div class="item-card">
+  <p class="item-label">+1 Hint</p>
+  <button id="btnHint1" class="btn" onclick="buyHint(1, 20)">💰 20</button>
+  <p id="timerHint1" class="cooldown-text"></p>
+</div>
+
+<div class="item-card">
+  <p class="item-label">+6 Hints</p>
+  <button id="btnHint6" class="btn" onclick="buyHint(6, 100)">💰 100</button>
+  <p id="timerHint6" class="cooldown-text"></p>
+</div>
+    </div>
+
+    <div class="feedback" id="hintInfo"></div>
+    <button class="btn" id="btnBackHome">← Back to Homepage</button>
+  </div>
+</div>
+
+  <!-- Incorrect Answer Modal -->
+<div class="modal" id="wrongModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:1000;">
+  <div style="background:#fff; padding:30px; border-radius:16px; text-align:center; max-width:400px; box-shadow:0 10px 30px rgba(0,0,0,0.3);">
+    <h2>❌ Incorrect Answer</h2>
+    <p>Would you like to try again or go back to the homepage?</p>
+    <button class="btn" id="tryAgainBtn">Try Again</button>
+    <button class="btn" id="backHomeBtn">Back to Homepage</button>
+  </div>
+</div>
+
+ <!-- Rules Screen -->
+<div class="screen" id="rulesScreen">
+  <div class="game">
+    <h2>📜 Rules & Terms</h2>
+
+    <h3>🧠 Objective</h3>
+    <p>Solve logic and math-based challenges by identifying the correct solution that applies to all given problems. Each topic contains 10 levels. Complete all levels to unlock the next topic.</p>
+
+    <h3>🎮 Game Rules</h3>
+    <ul>
+      <li>Each level presents <strong>4 problems</strong>. Your goal is to find <strong>1 solution</strong> that works for all.</li>
+      <li>You start with <strong>5 lives</strong>. A wrong answer costs 1 life.</li>
+      <li>You earn <strong>coins</strong> and <strong>score</strong> for each correct solution.</li>
+      <li>Use <strong>hints</strong> to help solve tricky problems — they cost coins.</li>
+      <li>Coins can be used in the <strong>shop</strong> to buy hints or unlock special features.</li>
+      <li>Each hints you will buy will have a cool down. <strong> 5 minutes </strong> for 1 hint, then <strong>4 hours</strong> for 6 hints.</li>
+      <li>Each level will only <strong>provide</strong> 1 hint, so careful not to waste your hints.</li>
+    </ul>
+
+    <h3>⚠️ Terms of Play</h3>
+    <ul>
+      <li>This game is for educational and entertainment purposes.</li>
+      <li>Progress is saved locally. Closing the browser may reset unsaved progress.</li>
+      <li>Coins, hints, and lives are part of the game mechanics and cannot be exchanged for real-world value.</li>
+      <li>Respect the challenge — no cheating or external tools allowed!</li>
+      <li>By playing, you agree to these terms and understand that all data is stored locally on your device.</li>
+    </ul>
+
+    <button class="btn" id="btnBackHome2">← Back to Homepage</button>
+  </div>
+</div>
+
+
+<!-- Topic Selection Modal -->
+<div id="topicModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:1000;">
+  <div style="background:#fefefe; padding:40px; border-radius:20px; text-align:center; max-width:700px; width:90%; box-shadow:0 10px 30px rgba(0,0,0,0.3); font-family:'Poppins', sans-serif;">
+    <h2 class="topic-title">📚 Choose a Topic</h2>
+<p class="topic-description">
+  Choose a topic to begin your challenge. Each topic contains 10 levels. Complete all to earn and unlock the next!
+</p>
+
+    <div id="topicList" style="display:flex; flex-wrap:wrap; gap:16px; justify-content:center; margin:30px 0;"></div>
+    <button class="btn" onclick="closeTopicModal()" style="background:#ccc; color:#333;">Cancel</button>
+  </div>
+</div>
+<!-- Quit Confirmation Modal -->
+<div id="quitModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:1000;">
+  <div style="background:#fff; padding:30px; border-radius:16px; text-align:center; max-width:400px; box-shadow:0 10px 30px rgba(0,0,0,0.3); color:#000 !important;">
+    <h2 style="color:#000 !important;">⚠️ Quit Game?</h2>
+    <p style="color:#000 !important;">Are you sure you want to quit?</p>
+    <button class="btn" onclick="quitApp()" style="color:#000 !important;">✅ Yes</button>
+    <button class="btn" onclick="cancelQuit()" style="color:#000 !important;">❌ No</button>
+  </div>
+</div>
+
+
+<!-- Congratulations Modal -->
+
+<div id="congratsModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:1000;">
+  <div style="background:#fff; padding:30px; border-radius:16px; text-align:center; max-width:400px; box-shadow:0 10px 30px rgba(0,0,0,0.3); color:#000 !important;">
+    <h2 style="color:#000 !important;">🎉 Congratulations!</h2>
+    <p style="color:#000 !important;">You completed all levels in <span id="topicName" style="color:#000 !important;"></span> and earned 100 coins!</p>
+    <button class="btn" onclick="returnToHome()">Back to Homepage</button>
+  </div>
+</div>
+<!-- Topic Completed Modal -->
+<!-- Topic Completed Modal -->
+<div id="topicCompletedModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:1000;">
+  <div style="background:#fff; padding:30px; border-radius:16px; text-align:center; max-width:400px; box-shadow:0 10px 30px rgba(0,0,0,0.3); color:#000 !important;">
+    <h2 style="color:#000 !important;">✅ Topic Completed</h2>
+    <p style="color:#000 !important;">You already finished this topic. Proceed to the next topic.</p>
+    <button class="btn" onclick="chooseTopic()">Choose a Topic</button>
+  </div>
+</div>
+
+
+<!-- Lives Run Out Modal -->
+<div id="livesOutModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:1000;">
+  <div style="background:#fff; padding:30px; border-radius:16px; text-align:center; max-width:400px; box-shadow:0 10px 30px rgba(0,0,0,0.3); color:#000 !important;">
+    <h2 style="color:#000 !important;">💔 Your lives ran out!</h2>
+    <p style="color:#000 !important;">You will return to level 1.</p>
+    <button class="btn" onclick="restartTopic()" style="color:#000 !important;">🔁 Try Again</button>
+    <button class="btn" onclick="goHome()" style="color:#000 !important;">🚪 No Thanks</button>
+  </div>
+</div>
+
+
+  <script>
+
+  const topics = [
+  { name: "Logic & Proofs", unlocked: true, levels: [], rewardGiven: false, lives: 5 },
+  { name: "Set Theory", unlocked: false, levels: [], rewardGiven: false, lives: 5 },
+  { name: "Counting Principles", unlocked: false, levels: [], rewardGiven: false, lives: 5 },
+  { name: "Number Systems", unlocked: false, levels: [], rewardGiven: false, lives: 5 },
+  { name: "Boolean Algebra", unlocked: false, levels: [], rewardGiven: false, lives: 5 },
+  { name: "Trees", unlocked: false, levels: [], rewardGiven: false, lives: 5 },
+  { name: "Matrices", unlocked: false, levels: [], rewardGiven: false, lives: 5 }
+];
+
+topics[0].levels = [
+  { problems: ["True AND False?", "True OR False?", "NOT False?", "True → True?"], answer: "true", hint: "AND requires both true; OR needs one; NOT flips; implication true unless T→F." },
+  { problems: ["All cats are animals", "Tom is a cat", "Tom is an animal?", "Valid inference?"], answer: "yes", hint: "Classic syllogism: if all cats are animals and Tom is a cat, Tom must be an animal." },
+  { problems: ["False OR False?", "NOT True?", "True AND True?", "True → False?"], answer: "false", hint: "Check each: OR false if both false; NOT True = false; implication fails if T→F." },
+  { problems: ["Universal: All birds fly?", "Existential: Some birds swim?", "∀x: x > 0?", "∃x: x is even?"], answer: "yes", hint: "Universal = all; existential = some. Which statements logically hold true?" },
+  { problems: ["¬(True)?", "¬(False)?", "¬(¬True)?", "¬(¬False)?"], answer: "true", hint: "Negation flips values; double negation restores original truth." },
+  { problems: ["P=true, Q=false → P∧Q?", "P∨Q?", "P→Q?", "¬P?"], answer: "false", hint: "Check each: AND false; OR true; implication fails; NOT P false." },
+  { problems: ["¬B → ¬A contrapositive?", "A → B valid?", "¬A ∨ B equivalent?", "A ↔ B when both true?"], answer: "yes", hint: "Contrapositive and equivalence rules confirm validity." },
+  { problems: ["True XOR False?", "False XOR False?", "True XOR True?", "False XOR True?"], answer: "true", hint: "XOR is true only if inputs differ." },
+  { problems: ["x even → x+1 odd?", "x odd → x+1 even?", "x divisible by 2 → even?", "x even → x mod 2 = 0?"], answer: "yes", hint: "Parity rules: even+1=odd, odd+1=even, divisibility defines even." },
+  { problems: ["Monday → Tuesday?", "2+2=4 → 4−2=2?", "A true → A∨B true?", "A∧B true → A true?"], answer: "yes", hint: "Implication holds unless true leads to false; logical connectives preserve truth." }
+];
+
+topics[1].levels = [
+  { problems: ["A={1,2}, B={2,3}", "A ∪ B size?", "A ∩ B size?", "A − B size?"], answer: "2", hint: "Union combines all; intersection keeps common; difference removes overlap." },
+  { problems: ["A={a,b}, B={b,c}", "A ∪ B size?", "A ∩ B size?", "A − B size?"], answer: "3", hint: "Count unique elements across both sets." },
+  { problems: ["Empty set symbol?", "Size of ∅?", "Is ∅ ⊆ A?", "Is ∅ ⊂ A?"], answer: "0", hint: "Empty set has size 0; it’s subset of every set." },
+  { problems: ["A={1,2,3}, B={2,3,4}", "A ∩ B?", "Common elements?", "Intersection size?"], answer: "2", hint: "Intersection = {2,3}, so size is 2." },
+  { problems: ["A={x|x<5}, B={x|x>2}", "A ∩ B?", "Values between 3 and 4?", "Intersection size?"], answer: "2", hint: "Overlap is values greater than 2 but less than 5." },
+  { problems: ["Venn: A only?", "Venn: B only?", "Venn: A ∩ B?", "Venn: A ∪ B?"], answer: "3", hint: "Union counts all distinct elements." },
+  { problems: ["A={1,2}, B={3,4}", "A ∩ B?", "Common elements?", "Intersection size?"], answer: "0", hint: "No overlap, intersection empty." },
+  { problems: ["A={1,2,3}", "Subset of A?", "Is {1,2} ⊆ A?", "Is {4} ⊆ A?"], answer: "yes", hint: "Subset must contain only elements from A." },
+  { problems: ["A={a,b}", "Power set size?", "How many subsets?", "Include ∅ and A?"], answer: "4", hint: "Power set size = 2^n." },
+  { problems: ["A={1,2}, B={2,3}", "A ∪ B size?", "Unique elements?", "Union size?"], answer: "3", hint: "Union = {1,2,3}, size 3." }
+];
+topics[2].levels = [
+  { problems: ["Flip coin outcomes?", "Die outcomes?", "Pick 1 from 3?", "Pick 1 fruit from 2?"], answer: "2", hint: "Coin has 2 outcomes; die has 6; picking 1 = number of options." },
+  { problems: ["3 shirts × 2 pants?", "Total outfits?", "3×2?", "Combinations?"], answer: "6", hint: "Multiply choices for independent options." },
+  { problems: ["Permute 3 items?", "3!", "Arrange ABC?", "Order matters?"], answer: "6", hint: "Permutations = factorial of items." },
+  { problems: ["Choose 2 from 3?", "Combinations of A,B,C?", "Order doesn’t matter?", "Pairs?"], answer: "3", hint: "Combinations formula C(n,k)." },
+  { problems: ["Factorial of 4?", "4!", "4×3×2×1?", "Arrange 4 items?"], answer: "24", hint: "Factorial multiplies descending integers." },
+  { problems: ["Choose 1 from 5?", "Ways?", "5 options?", "Pick 1 fruit from 5?"], answer: "5", hint: "Choosing 1 = number of items." },
+  { problems: ["Choose 2 from 4?", "Pairs?", "Combinations?", "Order doesn’t matter?"], answer: "6", hint: "C(4,2)=6." },
+  { problems: ["Choose 3 from 3?", "All selected?", "Only 1 way?", "C(3,3)?"], answer: "1", hint: "Choosing all = only 1 way." },
+  { problems: ["Choose 0 from 5?", "C(5,0)?", "No selection?", "Only 1 way?"], answer: "1", hint: "Choosing none = 1 way." },
+  { problems: ["Choose 1 from 1?", "C(1,1)?", "Only 1 way?", "Pick 1 from 1?"], answer: "1", hint: "Only one option available." }
+];
+  topics[3].levels = [
+  { problems: ["Binary of 2?", "Decimal 2→Binary?", "2 in base 2?", "Convert 2 to binary?"], answer: "10", hint: "Binary counts powers of 2; 2 = 10." },
+  { problems: ["Binary of 3?", "Decimal 3→Binary?", "3 in base 2?", "Convert 3 to binary?"], answer: "11", hint: "3 in binary is 11." },
+  { problems: ["Binary of 4?", "Decimal 4→Binary?", "4 in base 2?", "Convert 4 to binary?"], answer: "100", hint: "Binary 4 = 100." },
+  { problems: ["Binary of 5?", "Decimal 5→Binary?", "5 in base 2?", "Convert 5 to binary?"], answer: "101", hint: "Binary 5 = 101." },
+  { problems: ["Hex of 10?", "Decimal 10→Hex?", "10 in base 16?", "Convert 10 to hex?"], answer: "A", hint: "Hex digits go 0–9 then A–F." },
+  { problems: ["Hex of 15?", "Decimal 15→Hex?", "15 in base 16?", "Convert 15 to hex?"], answer: "F", hint: "15 in hex is F." },
+  { problems: ["Binary 101→Decimal?", "Base 2→Base 10?", "Value of 101?", "Decimal of 101?"], answer: "5", hint: "Binary 101 = 1×4 + 0×2 + 1×1 = 5." },
+  { problems: ["Binary 100→Decimal?", "Base 2→Base 10?", "Value of 100?", "Decimal of 100?"], answer: "4", hint: "Binary 100 = 4 in decimal." },
+  { problems: ["Hex A→Decimal?", "Base 16→Base 10?", "Value of A?", "Decimal of A?"], answer: "10", hint: "Hex A = decimal 10." },
+  { problems: ["Hex F→Decimal?", "Base 16→Base 10?", "Value of F?", "Decimal of F?"], answer: "15", hint: "Hex F = decimal 15." }
+];
+ topics[4].levels = [
+  { problems: ["1 AND 0?", "0 AND 1?", "1 AND 1?", "0 AND 0?"], answer: "0", hint: "AND is true only if both inputs are 1." },
+  { problems: ["1 OR 0?", "0 OR 1?", "1 OR 1?", "0 OR 0?"], answer: "1", hint: "OR is true if at least one input is 1." },
+  { problems: ["NOT 1?", "¬1?", "Inverse of 1?", "Complement of 1?"], answer: "0", hint: "NOT flips 1 to 0." },
+  { problems: ["NOT 0?", "¬0?", "Inverse of 0?", "Complement of 0?"], answer: "1", hint: "NOT flips 0 to 1." },
+  { problems: ["1 XOR 0?", "0 XOR 1?", "1 XOR 1?", "0 XOR 0?"], answer: "1", hint: "XOR is true if inputs differ." },
+  { problems: ["Simplify: A + A?", "A OR A?", "A + A = ?", "Boolean sum?"], answer: "A", hint: "Idempotent law: A OR A = A." },
+  { problems: ["Simplify: A · A?", "A AND A?", "A · A = ?", "Boolean product?"], answer: "A", hint: "Idempotent law: A AND A = A." },
+  { problems: ["A + 0 = ?", "A OR 0?", "Identity for OR?", "A + 0?"], answer: "A", hint: "Identity law: A OR 0 = A." },
+  { problems: ["A · 1 = ?", "A AND 1?", "Identity for AND?", "A · 1?"], answer: "A", hint: "Identity law: A AND 1 = A." },
+  { problems: ["A + 1 = ?", "A OR 1?", "Domination law OR?", "A + 1?"], answer: "1", hint: "Domination law: A OR 1 = 1." }
+];
+
+ topics[5].levels = [
+  { problems: ["Binary tree max children?", "Each node has at most?", "Root children?", "Leaf children?"], answer: "2", hint: "Binary trees allow at most 2 children per node." },
+  { problems: ["Tree with 1 node?", "Only root?", "Leaves count?", "Height?"], answer: "1", hint: "A single node tree has height 1 and 1 leaf." },
+  { problems: ["Tree with 3 nodes?", "Root + 2 children?", "Leaves?", "Height?"], answer: "2", hint: "Root has 2 children, so 2 leaves." },
+  { problems: ["Inorder traversal order?", "Left → Root → Right?", "Binary tree rule?", "Traversal type?"], answer: "inorder", hint: "Inorder visits left subtree, then root, then right." },
+  { problems: ["Preorder traversal order?", "Root → Left → Right?", "Binary tree rule?", "Traversal type?"], answer: "preorder", hint: "Preorder visits root first, then left, then right." },
+  { problems: ["Postorder traversal order?", "Left → Right → Root?", "Binary tree rule?", "Traversal type?"], answer: "postorder", hint: "Postorder visits children first, then root." },
+  { problems: ["Tree with 4 nodes?", "Root + 3 children?", "Leaves?", "Height?"], answer: "3", hint: "Leaves are nodes without children." },
+  { problems: ["Balanced tree?", "Equal left/right height?", "Symmetry?", "Definition?"], answer: "yes", hint: "Balanced tree has equal or near-equal height subtrees." },
+  { problems: ["Binary search tree property?", "Left < Root?", "Right > Root?", "BST rule?"], answer: "true", hint: "BST rule: left child < root < right child." },
+  { problems: ["Leaf node?", "No children?", "End node?", "Definition?"], answer: "yes", hint: "Leaf nodes have no children." }
+];
+
+  topics[6].levels = [
+  { problems: ["Matrix 2x2 size?", "Rows?", "Columns?", "Total elements?"], answer: "4", hint: "Multiply rows × columns to get total elements." },
+  { problems: ["Matrix 3x2 size?", "Rows?", "Columns?", "Total elements?"], answer: "6", hint: "3 rows × 2 columns = 6 elements." },
+  { problems: ["Identity matrix diagonal?", "Main diagonal values?", "I2 matrix?", "I3 matrix?"], answer: "1", hint: "Identity matrix has 1s on the diagonal." },
+  { problems: ["Zero matrix entries?", "All values?", "Empty matrix?", "Definition?"], answer: "0", hint: "Zero matrix has all entries equal to 0." },
+  { problems: ["Add matrices element-wise?", "Same size?", "Rule?", "Operation type?"], answer: "addition", hint: "Matrix addition is element-wise." },
+  { problems: ["Multiply row×column?", "Dot product?", "Matrix multiplication rule?", "Operation type?"], answer: "multiplication", hint: "Matrix multiplication uses row × column dot products." },
+  { problems: ["Transpose matrix?", "Flip rows/columns?", "Definition?", "Operation type?"], answer: "transpose", hint: "Transpose flips rows into columns." },
+  { problems: ["Determinant of 2x2?", "ad−bc?", "Formula?", "Operation type?"], answer: "determinant", hint: "Determinant formula for 2x2 is ad − bc." },
+  { problems: ["Graph adjacency matrix?", "Edges shown?", "Matrix representation?", "Definition?"], answer: "adjacency", hint: "Adjacency matrix shows connections between nodes." },
+  { problems: ["Symmetric matrix?", "Equal to transpose?", "Definition?", "Property?"], answer: "yes", hint: "Symmetric matrix equals its transpose." }
+];
+
+
+    // Initial game state (resets on reload)
+let current = 0, score = 0, coins = 0, level = 1;
+let hints = 0;
+let currentTopic = 0;
+let currentLevel = 0;
+let savedLevel = null;
+let savedTopic = null;
+let livesExpired = false;
+let cooldownHint1 = null;
+let cooldownHint6 = null;
+
+
+
+// Reset all topics on load
+topics.forEach((topic, i) => {
+  topic.unlocked = i === 0;
+  topic.rewardGiven = false;
+  topic.lives = 5;
+});
+
+// Load puzzle (for puzzles array)
+function loadPuzzle() {
+  const grid = document.getElementById("problemGrid");
+  grid.innerHTML = "";
+  puzzles[current].problems.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "problem";
+    div.textContent = p;
+    grid.appendChild(div);
+  });
+  document.getElementById("guessInput").value = "";
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("levelDisplay").textContent = `Level: ${level}`;
+  document.getElementById("coinDisplay").textContent = `💰 Coins: ${coins}`;
+  document.getElementById("homeCoins").textContent = `💰 Coins: ${coins}`;
+}
+
+// Submit guess
+function submitGuess() {
+  const input = document.getElementById("guessInput").value.trim().toLowerCase();
+  const correct = topics[currentTopic].levels[currentLevel].answer.toLowerCase();
+
+  if (input === correct) {
+    score += 10;
+    coins += 10;
+    currentLevel++;
+    document.getElementById("incorrectText").textContent = "";
+    if (currentLevel < 10) {
+      loadTopicLevel();
+    } else {
+      if (!topics[currentTopic].rewardGiven) {
+        coins += 100;
+        topics[currentTopic].rewardGiven = true;
+        if (topics[currentTopic + 1]) topics[currentTopic + 1].unlocked = true;
+        showCongratsModal(topics[currentTopic].name);
+      }
+    }
+    document.getElementById("scoreDisplay").textContent = `Score: ${score}`;
+    document.getElementById("coinDisplay").textContent = `💰 Coins: ${coins}`;
+    document.getElementById("homeCoins").textContent = `💰 Coins: ${coins}`;
+    document.getElementById("livesDisplay").textContent = `❤️ Lives: ${topics[currentTopic].lives}`;
+  } else {
+    topics[currentTopic].lives--;
+    document.getElementById("livesDisplay").textContent = `❤️ Lives: ${topics[currentTopic].lives}`;
+    document.getElementById("incorrectText").textContent = "❌ Incorrect answer!";
+    document.getElementById("guessInput").value = "";
+    if (topics[currentTopic].lives <= 0) {
+      document.getElementById("livesOutModal").style.display = "flex";
+    }
+  }
+}
+
+// Hint button
+document.getElementById("btnHint").addEventListener("click", () => {
+  if (hints > 0) {
+    const hint = topics[currentTopic].levels[currentLevel].hint || "No hint available.";
+    document.getElementById("hintText").textContent = `💡 Hint: ${hint}`;
+    hints--;
+    document.getElementById("hintDisplay").textContent = `💡 Hints: ${hints}`;
+    document.getElementById("homeHints").textContent = `💡 Hints: ${hints}`;
+  } else {
+    document.getElementById("hintText").textContent = "❌ You have no hints left.";
+  }
+});
+
+// Buy hint
+function buyHint(amount, cost) {
+  const now = Date.now();
+
+  // Check cooldowns
+  if (amount === 1 && cooldownHint1 && now < cooldownHint1) return;
+  if (amount === 6 && cooldownHint6 && now < cooldownHint6) return;
+
+  // Check coins
+  if (coins < cost) {
+    document.getElementById("hintInfo").textContent = "❌ Not enough coins!";
+    return;
+  }
+
+  // Process purchase
+  coins -= cost;
+  hints += amount;
+  document.getElementById("homeCoins").textContent = `💰 Coins: ${coins}`;
+  document.getElementById("homeHints").textContent = `💡 Hints: ${hints}`;
+  document.getElementById("hintDisplay").textContent = `💡 Hints: ${hints}`;
+  document.getElementById("hintInfo").textContent = `✅ Bought ${amount} hint(s)!`;
+
+  // Set cooldown
+  if (amount === 1) {
+    cooldownHint1 = now + 5 * 60000;
+    document.getElementById("btnHint1").disabled = true;
+  }
+  if (amount === 6) {
+    cooldownHint6 = now + 4 * 60 * 60000;
+    document.getElementById("btnHint6").disabled = true;
+  }
+}
+setInterval(() => {
+  const now = Date.now();
+
+  // +1 Hint
+  if (cooldownHint1 && now < cooldownHint1) {
+    const remaining = Math.ceil((cooldownHint1 - now) / 60000);
+    document.getElementById("timerHint1").textContent = `⏳ ${remaining} min left`;
+  } else {
+    document.getElementById("timerHint1").textContent = "";
+    document.getElementById("btnHint1").disabled = false;
+    cooldownHint1 = null;
+  }
+
+  // +6 Hints
+  if (cooldownHint6 && now < cooldownHint6) {
+    const remaining = Math.ceil((cooldownHint6 - now) / 60000);
+    document.getElementById("timerHint6").textContent = `⏳ ${remaining} min left`;
+  } else {
+    document.getElementById("timerHint6").textContent = "";
+    document.getElementById("btnHint6").disabled = false;
+    cooldownHint6 = null;
+  }
+}, 10000); // update every 10 seconds
+
+
+// Play button → show topic modal
+document.getElementById("btnPlay").addEventListener("click", () => {
+  document.getElementById("topicModal").style.display = "flex";
+  renderTopicList();
+});
+
+// Start topic
+function startTopic(index) {
+  const topic = topics[index];
+
+  // Check if topic is already completed
+  if (topic.rewardGiven) {
+    document.getElementById("topicModal").style.display = "none";
+    document.getElementById("topicCompletedModal").style.display = "flex";
+    return;
+  }
+
+  // Otherwise, start the topic normally
+  currentTopic = index;
+  currentLevel = 0;
+  score = 0;
+
+  document.getElementById("topicModal").style.display = "none";
+  document.getElementById("homeScreen").classList.remove("active");
+  document.getElementById("gameScreen").classList.add("active");
+  loadTopicLevel();
+}
+
+
+// Load level
+function loadTopicLevel() {
+  const levelData = topics[currentTopic].levels[currentLevel];
+  const grid = document.getElementById("problemGrid");
+  grid.innerHTML = "";
+  levelData.problems.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "problem";
+    div.textContent = p;
+    grid.appendChild(div);
+  });
+  document.getElementById("livesDisplay").textContent = `❤️ Lives: ${topics[currentTopic].lives}`;
+  document.getElementById("hintText").textContent = "";
+  document.getElementById("guessInput").value = "";
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("levelDisplay").textContent = `Level: ${currentLevel + 1}`;
+  document.getElementById("coinDisplay").textContent = `💰 Coins: ${coins}`;
+}
+
+// Return to homepage
+function goHome() {
+  topics[currentTopic].lives = 5;
+  currentLevel = 0;
+  document.getElementById("livesOutModal").style.display = "none";
+  document.getElementById("incorrectText").textContent = "";
+  document.getElementById("gameScreen").classList.remove("active");
+  document.getElementById("homeScreen").classList.add("active");
+  document.getElementById("homeCoins").textContent = `💰 Coins: ${coins}`;
+}
+
+// Restart topic
+function restartTopic() {
+  topics[currentTopic].lives = 5;
+  currentLevel = 0;
+  document.getElementById("livesOutModal").style.display = "none";
+  document.getElementById("incorrectText").textContent = "";
+  loadTopicLevel();
+}
+
+// Render topic list
+function renderTopicList() {
+  const container = document.getElementById("topicList");
+  container.innerHTML = "";
+  topics.forEach((topic, index) => {
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.textContent = topic.unlocked ? topic.name : "🔒 " + topic.name;
+    btn.disabled = !topic.unlocked;
+    btn.onclick = () => startTopic(index);
+    container.appendChild(btn);
+  });
+}
+
+// Navigation buttons
+document.getElementById("btnBackHomeGame").addEventListener("click", () => {
+  if (topics[currentTopic].lives > 0) {
+    savedLevel = currentLevel;
+    savedTopic = currentTopic;
+    livesExpired = false;
+  }
+
+  document.getElementById("gameScreen").classList.remove("active");
+  document.getElementById("homeScreen").classList.add("active");
+  document.getElementById("homeCoins").textContent = `💰 Coins: ${coins}`;
+  document.getElementById("incorrectText").textContent = "";
+});
+
+
+document.getElementById("btnBackHome2").addEventListener("click", () => {
+  document.getElementById("rulesScreen").classList.remove("active");
+  document.getElementById("homeScreen").classList.add("active");
+  document.getElementById("homeCoins").textContent = `💰 Coins: ${coins}`;
+});
+document.getElementById("homeShop").addEventListener("click", () => {
+  document.getElementById("homeScreen").classList.remove("active");
+  document.getElementById("shopScreen").classList.add("active");
+  document.getElementById("hintInfo").textContent = "";
+});
+document.getElementById("btnBackHome").addEventListener("click", () => {
+  document.getElementById("shopScreen").classList.remove("active");
+  document.getElementById("homeScreen").classList.add("active");
+  document.getElementById("homeCoins").textContent = `💰 Coins: ${coins}`;
+});
+
+
+function startTopic(index) {
+  const topic = topics[index];
+
+  // Check if topic is already completed
+  if (topic.rewardGiven) {
+    document.getElementById("topicModal").style.display = "none";
+    document.getElementById("topicCompletedModal").style.display = "flex";
+    return;
+  }
+
+  // Start topic normally
+  currentTopic = index;
+  currentLevel = 0;
+  score = 0;
+
+  document.getElementById("topicModal").style.display = "none";
+  document.getElementById("homeScreen").classList.remove("active");
+  document.getElementById("gameScreen").classList.add("active");
+  loadTopicLevel();
+}
+
+
+function loadTopicLevel() {
+  const levelData = topics[currentTopic].levels[currentLevel];
+  const grid = document.getElementById("problemGrid");
+  grid.innerHTML = "";
+  levelData.problems.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "problem";
+    div.textContent = p;
+    grid.appendChild(div);
+  });
+  document.getElementById("livesDisplay").textContent = `❤️ Lives: ${topics[currentTopic].lives}`;
+
+  document.getElementById("guessInput").value = "";
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("levelDisplay").textContent = `Level: ${currentLevel + 1}`;
+  document.getElementById("hintText").textContent = "";
+
+  document.getElementById("coinDisplay").textContent = `💰 Coins: ${coins}`;
+}
+
+
+
+function showCongratsModal(topicName) {
+  document.getElementById("topicName").textContent = topicName;
+  document.getElementById("congratsModal").style.display = "flex";
+}
+
+function returnToHome() {
+  document.getElementById("congratsModal").style.display = "none";
+  document.getElementById("gameScreen").classList.remove("active");
+  document.getElementById("homeScreen").classList.add("active");
+  renderTopicList();
+}
+function restartTopic() {
+  topics[currentTopic].lives = 5;
+  currentLevel = 0;
+  document.getElementById("livesOutModal").style.display = "none";
+  document.getElementById("incorrectText").textContent = ""; // ✅ Clear incorrect message
+  loadTopicLevel();
+}
+
+
+function goHome() {
+  // Mark lives as expired so we reset later
+  livesExpired = true;
+
+  // Reset lives and level
+  topics[currentTopic].lives = 5;
+  currentLevel = 0;
+
+  document.getElementById("livesOutModal").style.display = "none";
+  document.getElementById("incorrectText").textContent = "";
+  document.getElementById("gameScreen").classList.remove("active");
+  document.getElementById("homeScreen").classList.add("active");
+  document.getElementById("homeCoins").textContent = `💰 Coins: ${coins}`;
+}
+
+
+
+function closeTopicModal() {
+  document.getElementById("topicModal").style.display = "none";
+  document.getElementById("homeScreen").classList.add("active");
+  document.getElementById("gameScreen").classList.remove("active");
+  document.getElementById("rulesScreen").classList.remove("active");
+  document.getElementById("shopScreen").classList.remove("active");
+}
+// Open settings
+document.getElementById("btnSettings").addEventListener("click", () => {
+  document.getElementById("settingsPanel").style.display = "flex";
+});
+
+// Close settings
+function closeSettings() {
+  document.getElementById("settingsPanel").style.display = "none";
+  document.getElementById("settingsFeedback").textContent = "";
+}
+
+// Toggle sound
+let soundOn = true;
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById("settingsFeedback").textContent = soundOn ? "🔊 Sound is ON" : "🔇 Sound is OFF";
+}
+
+// Toggle theme
+let darkMode = false;
+function toggleTheme() {
+  if (document.body.classList.contains("dark")) {
+    document.body.classList.remove("dark");
+    document.body.classList.add("light");
+  } else {
+    document.body.classList.remove("light");
+    document.body.classList.add("dark");
+  }
+}
+
+
+// Reset progress
+function resetProgress() {
+  coins = 0;
+  hints = 0;
+  score = 0;
+  level = 1;
+  currentLevel = 0;
+  topics.forEach((topic, i) => {
+    topic.unlocked = i === 0;
+    topic.rewardGiven = false;
+    topic.lives = 5;
+  });
+  document.getElementById("homeCoins").textContent = `🥇 Coins: ${coins}`;
+  document.getElementById("homeHints").textContent = `💡 Hints: ${hints}`;
+  document.getElementById("settingsFeedback").textContent = "🔄 Progress has been reset!";
+}
+
+// Show Rules Screen
+  document.getElementById("btnRules").addEventListener("click", function() {
+    document.getElementById("homeScreen").classList.remove("active");
+    document.getElementById("rulesScreen").classList.add("active");
+  });
+
+  // Back to Homepage
+  document.getElementById("btnBackHome2").addEventListener("click", function() {
+    document.getElementById("rulesScreen").classList.remove("active");
+    document.getElementById("homeScreen").classList.add("active");
+  });
+function chooseTopic() {
+  document.getElementById("topicCompletedModal").style.display = "none";
+  document.getElementById("topicModal").style.display = "flex";
+  renderTopicList(); // refresh topic list if needed
+}
+function confirmQuit() {
+  document.getElementById("quitModal").style.display = "flex";
+}
+
+function cancelQuit() {
+  document.getElementById("quitModal").style.display = "none";
+}
+
+function quitApp() {
+  document.getElementById("quitModal").style.display = "none";
+
+  // Option A: Go back to homepage
+  document.getElementById("gameScreen").classList.remove("active");
+  document.getElementById("homeScreen").classList.add("active");
+
+  // Option B: Close tab (only works in some environments)
+  // window.close(); // Uncomment if running in a standalone app or kiosk mode
+}
+
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.getElementById("loadingScreen").style.display = "none";
+    document.getElementById("homeScreen").classList.add("active");
+  }, 2000); // 2 seconds delay
+});
+
+
+  </script>
+</body>
+</html>
